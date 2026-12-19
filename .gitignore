@@ -1,0 +1,9 @@
+.env
+.env.*
+run-*.json
+*.local.json
+.omx/
+node_modules/
+*.log
+artifacts/
+.DS_Store

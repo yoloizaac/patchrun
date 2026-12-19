@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patchrun · Puzzle QA</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%2373f7d4' d='M3 3H33V9H39V23H33V29H15V38H3ZM15 13V20H27V13Z' fill-rule='evenodd'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3v18l15-9z"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 5L3 11l6 6M4 11h10q7 0 7 7"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10A9 9 0 1 1 6 18"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap top">
+<div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill-rule="evenodd" d="M3 3H33V9H39V23H33V29H15V38H3ZM15 13V20H27V13Z"/></svg>PATCH<span>RUN</span></div>
+<div class="tag">Puzzle QA</div><div class="spacer"></div>
+<button class="plain" id="about">How it works</button>
+<button id="receipt"><svg><use href="#doc"/></svg>Load run</button>
+<input type="file" accept=".json" id="upload" hidden>
+</div></header>
+<main class="wrap">
+<div class="title">
+<div><div class="eyebrow" id="number"></div><h1 id="level"></h1></div>
+<div class="pager"><button aria-label="Previous level" id="prev"><svg><use href="#back"/></svg></button><button aria-label="Next level" id="nextLevel"><svg><use href="#next"/></svg></button></div>
+<div class="spacer"></div>
+<div class="tabs"><button id="original" aria-pressed="true">Original</button><button id="fixed" disabled aria-pressed="false">Patched</button></div>
+</div>
+<div class="columns">
+<section class="game">
+<div class="world">
+<canvas id="board" width="640" height="400" role="img" aria-label="Push the orange cargo into the green dock with the arrow keys."></canvas>
+<div class="badge"><b id="lamp"></b><span id="state">Ready</span></div>
+<div class="moves"><span id="steps">00</span> MOVES</div>
+<div id="toast" hidden role="status"></div>
+</div>
+<div class="controls">
+<div class="legend"><b class="bot"></b>Bot<b class="box"></b>Cargo<b class="dock"></b>Dock</div>
+<div class="spacer"></div>
+<div class="keys" aria-label="Movement controls">
+<button data-dir="L" aria-label="Left">←</button><button data-dir="U" aria-label="Up">↑</button><button data-dir="D" aria-label="Down">↓</button><button data-dir="R" aria-label="Right">→</button>
+</div>
+<div class="divider"></div>
+<button class="icon" id="undoMove" aria-label="Undo move" title="Undo (Z)"><svg><use href="#undo"/></svg></button>
+<button class="icon" id="restart" aria-label="Restart level" title="Restart (R)"><svg><use href="#reset"/></svg></button>
+</div>
+</section>
+<aside>
+<div class="row head"><h2>Playtest</h2><div class="mode" id="mode">LOCAL</div></div>
+<div id="info" aria-live="polite">
+<h3 id="headline">Can the bot deliver?</h3>
+<p id="description">Push the cargo onto the green dock. Try it yourself, or let the solver check every route.</p>
+</div>
+<div id="pipeline"></div>
+<div id="choice" hidden></div>
+<div class="spacer"></div>
+<button id="action" class="cta"><svg><use href="#play"/></svg>Run playtest</button>
+<div id="caption"></div>
+</aside>
+</div>
+<div class="below">
+<div class="sponsors"><span>SPONSOR WORKFLOW</span><strong>Alook</strong><i></i><strong>Qwen</strong><i></i><strong>Daytona</strong><i></i><strong>Nosana</strong></div>
+<button class="plain" id="evidence">View evidence ↗</button>
+</div>
+</main>
+<dialog id="modal"><form method="dialog"><button aria-label="Close" class="close">×</button></form><div id="dialogBody"></div></dialog>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

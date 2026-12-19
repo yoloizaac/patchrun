@@ -1,0 +1,119 @@
+// One ruleset for the browser, the command-line verifier and the Daytona job.
+(function (root) {
+  'use strict';
+  const levels = [
+    { name: 'Relay Station', map: [
+      '..##.....##',
+      '....#..#...',
+      '.#..##...G.',
+      '.R.C.#..#..',
+      '...#.#.....',
+      '#....#.#..#',
+      '##...#...##'
+    ] },
+    { name: 'Deep Freight', map: [
+      '##....#..##',
+      '#..R..#...#',
+      '...#..#.G..',
+      '.#.C..#..#.',
+      '...#..##...',
+      '#.....#..#.',
+      '##..#.#....'
+    ] },
+    { name: 'Last Uplink', map: [
+      '##....#.###',
+      '...#....#G.',
+      '.#...#..##.',
+      '...R.C.#...',
+      '.#...#...#.',
+      '#..#...#...',
+      '##....##..#'
+    ] }
+  ];
+  const directions = {R:[1,0], D:[0,1], L:[-1,0], U:[0,-1]};
+  function board(level, patch = null) {
+    const {map} = levels[level];
+    const width = map[0].length, tiles = map.join('');
+    const start = {r: tiles.indexOf('R'), c: tiles.indexOf('C')};
+    const goal = tiles.indexOf('G');
+    const walls = [...tiles].flatMap((v,i) => v==='#' ? [i] : []);
+    if (patch !== null && !walls.includes(patch)) throw Error('Patch must remove exactly one barrier.');
+    const address = i => String.fromCharCode(65+i%width) + (Math.floor(i/width)+1);
+    function next(i, dir) {
+      const [dx,dy] = directions[dir], x=i%width+dx, j=i+dx+dy*width;
+      if (x<0 || x>=width || j<0 || j>=tiles.length || (tiles[j]==='#' && j!==patch)) return -1;
+      return j;
+    }
+    function move(s, dir) {
+      const r = next(s.r,dir);
+      if (r === -1) return null;
+      const c = r===s.c ? next(s.c,dir) : s.c;
+      return c===-1 ? null : {r,c};
+    }
+    function search(initial = start) {
+      const queue=[{...initial,path:''}], seen=new Set([initial.r*tiles.length+initial.c]);
+      let best=queue[0], bestDistance=Infinity;
+      for (let j=0;j<queue.length;j++) {
+        const s=queue[j];
+        const d=Math.abs(s.c%width-goal%width)+Math.abs(Math.floor(s.c/width)-Math.floor(goal/width));
+        if(d===0) return {won:true, states:j+1, path:s.path};
+        if(d<bestDistance) {best=s;bestDistance=d;}
+        for (const dir of Object.keys(directions)) {
+          const t=move(s,dir);
+          if(!t) continue;
+          const id=t.r*tiles.length+t.c;
+          if(seen.has(id)) continue;
+          seen.add(id);
+          queue.push({...t,path:s.path+dir});
+        }
+      }
+      return {won:false, states:seen.size, path:best.path};
+    }
+    function replay(path) {
+      let s=start, pushes=0, crossed=false;
+      for(const dir of path) {
+        if(!Object.hasOwn(directions,dir)) throw Error('Unknown direction');
+        const t=move(s,dir);
+        if(!t || s.c===goal) throw Error('Invalid move in replay');
+        if(t.c!==s.c) pushes++;
+        if(t.r===patch || t.c===patch) crossed=true;
+        s=t;
+      }
+      return {won:s.c===goal,pushes,crossed};
+    }
+    return {width,tiles,start,goal,walls,address,move,search,replay};
+  }
+  function probe(level) {
+    const original=board(level), before=original.search();
+    const candidates=[];
+    for(const tile of original.walls) {
+      const fixed=board(level,tile), solution=fixed.search();
+      if(!solution.won) continue;
+      const check=fixed.replay(solution.path);
+      if(!check.won || !check.crossed) throw Error('Unproven change');
+      candidates.push({tile,cell:fixed.address(tile),...solution,...check});
+    }
+    candidates.sort((a,b)=>a.path.length-b.path.length || a.tile-b.tile);
+    return {level,before,tested:original.walls.length,candidates};
+  }
+  function verify(level,cell) {
+    const result=probe(level), after=result.candidates.find(c=>c.cell===cell);
+    if(result.before.won || !after) throw Error('No verified repair for '+cell);
+    return {level,before:result.before,tested:result.tested,solutions:result.candidates.length,after};
+  }
+  function checkReceipt(r) {
+    const validText=s=>typeof s==='string' && s.trim().length>0 && s.length<=650;
+    if(r.schema!=='patchrun/1'||!Number.isSafeInteger(r.proof.level)||
+      ![r.alook.start,r.alook.end].every(v=>typeof v==='string' && /^#[1-9]\d*$/.test(v))||
+      r.alook.start===r.alook.end||r.daytona.cleanup!=='deleted'||
+      !Number.isSafeInteger(r.daytona.ms)||r.daytona.ms<0||
+      ![r.daytona.sandbox,r.intent,r.qwen.model,r.qwen.reason,r.review.model,r.review.reason].every(validText)||
+      !['SHIP','HOLD'].includes(r.review.verdict)) throw Error('Invalid run record');
+    const result=verify(r.proof.level,r.proof.after.cell);
+    if(JSON.stringify(result)!==JSON.stringify(r.proof)) throw Error('Route does not match board');
+    return result;
+  }
+  const api={levels,board,probe,verify,checkReceipt};
+  if(typeof module!=='undefined') module.exports=api;
+  else root.Patchrun=api;
+})(globalThis);

@@ -1,0 +1,13 @@
+{
+  "name": "patchrun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find an impossible puzzle, test one-tile repairs and replay a verified route.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node demo.mjs",
+    "live": "node live.mjs"
+  }
+}
