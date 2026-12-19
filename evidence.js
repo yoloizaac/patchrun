@@ -1,5 +1,6 @@
 // Public fields from the supervised HackSprint run. No private channel links or tokens.
 const hackSprintRun = {
+  "analysis": {"recommendation":"Render F7 as a sealed grate so downward pushes read inert, without hinting the G6 route","measure":"DOWN-from-F6 first-move rate and mean moves to deliver, compared with/without cue"},
   "schema": "patchrun/1",
   "run": "a161c11",
   "at": "2026-12-19T07:48:38.124Z",

@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+button[hidden]{display:none}
+#trap{margin-top:8px;padding:7px;color:#ffcb80;background:#2b241d;border-color:#685039;font-size:13px}
+#trap:hover{background:#44301d}
 :root{color-scheme:dark;--bg:#0a0d14;--surface:#11161f;--line:#28303b;--text:#f1f5ff;--muted:#a2aec2;--mint:#72f3cc;--gold:#ffb861;--mono:Consolas,"SFMono-Regular",monospace}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",Arial,sans-serif}
 button,select{font:inherit;color:inherit;cursor:pointer;background:#181f2c;border:1px solid #303949;padding:9px 15px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;transition:background .15s,color .15s}

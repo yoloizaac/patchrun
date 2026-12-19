@@ -149,6 +149,11 @@ function makeWorld(canvas){
   ctx=canvas.getContext('2d');
   function draw(b,s,old,transition,t,dir,phase,highlight,ghost){
     ctx.drawImage(sky,0,0);
+    if(world.cue!=null){
+      const [x,y]=pos(world.cue);
+      box(x+2,y+2,33,33,'#ffb54b');box(x+4,y+4,29,29,'#342733');
+      for(let n=0;n<5;n++)box(x+6+n*5,y+6,2,25,'#ce8945');
+    }
     const pulse=(Math.sin(t/260)+1)/2;
     for(let [x,y] of stars.slice(0,25))if(y<53||x<80||x>540)box(x,y,2,2,'rgba(255,255,255,'+pulse+')');
     const [gx,gy]=pos(b.goal);

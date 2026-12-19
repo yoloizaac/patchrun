@@ -4,13 +4,16 @@ const game=window.Patchrun;
 let level=1, board, state, old, lastMove=0, direction='R', trail=[], report=null, fix=null, patched=false;
 let phase='ready', timer=0, receipt=null, animation=0, target=null, ghost=null;
 const svg=name=>'<svg><use href="#'+name+'"/></svg>';
-const busy=()=>['scan','blocked','repair','replay'].includes(phase);
+const busy=()=>['scan','blocked','repair','replay','trap','stranded'].includes(phase);
+let trap=null;
 
 function frame(t){
   world.draw(board,state,old,Math.min(1,Math.max(0,(t-lastMove)/105)),t,direction,phase,target,ghost);
   requestAnimationFrame(frame);
 }
 function showBoard(usePatch){
+  $('trap').hidden=true;
+  world.cue=null;
   patched=usePatch;
   target=patched ? fix.tile : null;
   board=game.board(level,target);
@@ -129,13 +132,49 @@ function replay(){
   $('choice').hidden=true;steps(3);
   announce('Testing '+fix.cell,'One barrier removed. The solver found a route in '+fix.path.length+' moves. Watch the bot prove it.');
   badge('Replaying');act('Stop replay','One edit · Same start and goal','reset');
-  play(fix.path,()=>{
+  play(fix.path,finish);
+}
+function finish(){
     if(state.c!==board.goal) throw Error('Replay diverged');
     ghost=null;phase='done';steps(4);badge('Delivered');toast('Delivery complete · '+fix.path.length+' moves');
     announce('Level repaired',receipt===hackSprintRun?'G6 keeps ten pushes. The shortest fix, G3, needs only six. Compare them or take over the bot.':'Removing '+fix.cell+' opens a path. Compare the original board or replay the route yourself.');
     showFixOptions();
+    trap=game.findTrap(board,fix.path);
+    $('trap').hidden=!trap;
+    if(trap)$('trap').textContent='Trace the trap at move '+trap.move+' →';
     act('Replay solution','Restart to play the repaired level yourself','reset');
+}
+const directionName={L:'left',R:'right',D:'down',U:'up'};
+$('trap').onclick=()=>{
+  cancel();phase='trap';showBoard(true);$('choice').hidden=true;
+  badge('Testing a mistake','#ffc66b');
+  announce('Replaying the wrong turn','Watch the crate at '+trap.from+'. One push '+directionName[trap.wrong]+' takes away every winning route.');
+  act('Stop replay','Testing an alternative move locally','reset');
+  play(trap.lead+trap.wrong,()=>{
+    phase='stranded';badge('Dead end','#ff8e84');toast('No escape from '+trap.to);
+    announce('Move '+trap.move+' · No way back','Pushing '+directionName[trap.wrong]+' strands the crate on '+trap.to+'. Across '+trap.states+' reachable positions, none wins.');
+    const recorded=receipt===hackSprintRun;
+    const rows=[
+      ['Player action','Undo and move '+directionName[trap.safe]+' instead.'],
+      [recorded?'Qwen Cloud · Design change':'Design change',recorded?'Mark F7 with a grate to flag the trap without revealing the route.':'Mark '+trap.to+' as a risk before the push.'],
+      ['What to measure',recorded?'Compare the rate of down pushes at F6 and average moves to win, with and without the grate.':'Compare wrong pushes with and without the cue.']
+    ];
+    $('pipeline').replaceChildren();
+    for(const [i,[title,body]] of rows.entries()){
+      const row=document.createElement('div');row.className='step';
+      row.innerHTML='<div class="stepnum">0'+(i+1)+'</div><div><strong></strong><small></small></div>';
+      row.querySelector('strong').textContent=title;row.querySelector('small').textContent=body;
+      $('pipeline').append(row);
+    }
+    act('Undo & rescue','Simulated branch · No player drop-off data','undo');
   });
+};
+function rescue(){
+  phase='replay';old=state;state=trail.pop();lastMove=performance.now();toast('');
+  if(receipt===hackSprintRun)world.cue=old.c;
+  badge('Rescuing');moves();act('Stop replay','The cue leaves the movement rules unchanged','reset');
+  announce('Same puzzle, safer route','Step '+directionName[trap.safe]+' instead. The bot can still finish in '+fix.path.length+' moves.');
+  timer=setTimeout(()=>play(trap.rescue,finish),800);
 }
 function scan(){
   cancel();phase='scan';showBoard(false);steps(0);
@@ -167,7 +206,7 @@ function switchView(usePatch){
     act('Replay solution','One verified change at '+fix.cell,'play');
   }
 }
-$('action').onclick=()=>busy()?choose(level,receipt):fix?replay():scan();
+$('action').onclick=()=>phase==='stranded'?rescue():busy()?choose(level,receipt):fix?replay():scan();
 $('prev').onclick=()=>choose(level-1);
 $('nextLevel').onclick=()=>choose(level+1);
 $('original').onclick=()=>switchView(false);
@@ -249,6 +288,11 @@ $('evidence').onclick=()=>{
     add('p',receipt===hackSprintRun?'The operator posted the challenge brief and verdict in a private playtest channel. The brief favored a detour with more pushes.':receipt.intent);
     add('h3','Qwen Cloud · '+receipt.qwen.model+' · '+receipt.proof.after.cell);
     add('p',receipt.qwen.reason);
+    if(receipt===hackSprintRun){
+      add('h3','Move 10 · Qwen follow-up');
+      add('p',receipt.analysis.recommendation);
+      add('p','Proposed test · '+receipt.analysis.measure);
+    }
     add('h3','Daytona · '+receipt.daytona.ms+' ms');
     add('p','Sandbox '+receipt.daytona.sandbox+' · '+receipt.daytona.cleanup);
     add('h3','Nosana · '+receipt.review.model+' · '+receipt.review.verdict);

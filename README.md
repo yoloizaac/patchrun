@@ -2,7 +2,7 @@
 
 A puzzle can load, animate and accept every input while being impossible to finish. Patchrun catches that failure, tries removing each barrier and hands a level designer a playable replay of every fix that works.
 
-**[Play Patchrun](https://yoloizaac.github.io/patchrun/?v=3) · [Replay the HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1&v=3) · [34-second video](https://yoloizaac.github.io/patchrun/demo.mp4) · [Run evidence](EVIDENCE.md)**
+**[Play Patchrun](https://yoloizaac.github.io/patchrun/?v=4) · [Replay the HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1&v=4) · [34-second video](https://yoloizaac.github.io/patchrun/demo.mp4) · [Run evidence](EVIDENCE.md)**
 
 After cloning, double-click `index.html` or drag it into a browser. No server, install, sign-in or network connection is required.
 
@@ -13,8 +13,11 @@ After cloning, double-click `index.html` or drag it into a browser. No server, i
 1. In **Deep Freight**, click the top left wall, **A1**. The solver rejects the edit. Opening that tile still leaves the dock unreachable.
 2. Close the rejection and click **Verify & replay**. The original board has 805 reachable bot and crate positions. None delivers the crate.
 3. Watch the bot finish in 19 moves and ten pushes after **G6** opens. Four of the 23 possible edits work.
-4. Under **Compare edits**, choose **G3**. It takes only 13 moves and six pushes. The designer wanted a challenge, which is why the team picked G6.
-5. Click **Patched** to take over. Move with arrows, WASD or swipes. Press Z to undo and R to restart. **View evidence** lists the winning inputs.
+4. Click **Trace the trap at move 10**. A downward push sends the crate to F7. All 54 positions reachable from there lose. Click **Undo & rescue** to see the winning alternative and preview the warning grate Qwen suggested.
+5. Under **Compare edits**, choose **G3**. It takes only 13 moves and six pushes. The designer wanted a challenge, which is why the team picked G6.
+6. Click **Patched** to take over. Move with arrows, WASD or swipes. Press Z to undo and R to restart. **View evidence** lists the winning inputs.
+
+The trap detector tests alternative pushes along a winning route. In a follow-up review, Qwen suggested comparing the fraction of players who push down at F6 with and without a grate at F7. Track moves to delivery too. This is a proposed experiment. We have no player drop-off data.
 
 ## Reproduce from a fresh clone
 

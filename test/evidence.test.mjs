@@ -4,6 +4,20 @@ import game from '../engine.js';
 import evidence from '../evidence.js';
 import {pickModel} from '../live.mjs';
 
+test('undoing the losing push at move 10 restores a verified winning path',()=>{
+  const {level,after}=evidence.proof;
+  const b=game.board(level,after.tile);
+  const t=game.findTrap(b,after.path);
+  const checkpoint=[...t.lead].reduce((s,d)=>b.move(s,d),b.start);
+  const dead=b.search(b.move(checkpoint,t.wrong));
+  assert.equal(t.move,10);
+  assert.equal(t.to,'F7');
+  assert.equal(dead.won,false);
+  assert.equal(dead.states,54);
+  assert.equal(t.safe,'L');
+  assert.equal(b.replay(t.lead+t.rescue).won,true);
+});
+
 test('recorded repair honors the design brief and beats the push count of the shortest fix',()=>{
   const {level,before,after}=game.checkReceipt(evidence);
   const {candidates}=game.probe(level);

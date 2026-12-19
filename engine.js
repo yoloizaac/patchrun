@@ -135,7 +135,26 @@
     rows[y]=rows[y].slice(0,x)+'.'+rows[y].slice(x+1);
     return rows.join('\n')+'\n';
   }
-  const api={levels,parseLevel,board,probe,verify,applyEdit,checkReceipt};
+  // Look for alternative pushes that turn a winning route into a dead end.
+  function findTrap(b,path){
+    if(!b.replay(path).won)throw Error('A winning reference route is required');
+    let state=b.start;
+    for(let i=0;i<path.length;i++){
+      for(const d of Object.keys(directions)){
+        if(d===path[i])continue;
+        const branch=b.move(state,d);
+        if(!branch||branch.c===state.c)continue;
+        const search=b.search(branch);
+        if(!search.won)return {
+          move:i+1,wrong:d,safe:path[i],from:b.address(state.c),to:b.address(branch.c),
+          states:search.states,lead:path.slice(0,i),rescue:path.slice(i)
+        };
+      }
+      state=b.move(state,path[i]);
+    }
+    return null;
+  }
+  const api={levels,parseLevel,board,probe,verify,applyEdit,checkReceipt,findTrap};
   if(typeof module!=='undefined') module.exports=api;
   else root.Patchrun=api;
 })(globalThis);

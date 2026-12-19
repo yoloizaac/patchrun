@@ -18,4 +18,8 @@ const verified=game.checkReceipt(run);
 console.log('\nRECORDED HACKSPRINT RUN · LOCAL RECHECK');
 console.log('Alook brief:',run.intent,'| Qwen Cloud choice:',run.qwen.cell);
 console.log('Daytona proof matches:',verified.after.path,'| Nosana:',run.review.verdict);
+const trap=game.findTrap(game.board(verified.level,verified.after.tile),verified.after.path);
+console.log('Move',trap.move,trap.from,'to',trap.to,'leaves',trap.states,'states and no win.');
+console.log('Qwen recommendation:',run.analysis.recommendation);
+console.log('Proposed test:',run.analysis.measure);
 console.log('Open index.html to play. No new sponsor calls were made.');

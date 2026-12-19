@@ -1,6 +1,6 @@
 # Deep Freight playtest record
 
-[Replay this run](https://yoloizaac.github.io/patchrun/?demo=1&v=3) · [Recorded data](evidence.js) · [Input grid](examples/freight.txt)
+[Replay this run](https://yoloizaac.github.io/patchrun/?demo=1&v=4) · [Recorded data](evidence.js) · [Input grid](examples/freight.txt)
 
 On 19 December 2026, we tested whether a designer could repair a blocked level without removing its main challenge. The brief favored more crate pushes over a quick finish. The run began on revision [a161c11](https://github.com/yoloizaac/patchrun/commit/a161c115f7099f50ba10044f24768a2cccc1312d).
 
@@ -27,6 +27,8 @@ Nosana hosted a second Qwen model. The models came from the same family. The ind
 The original board had 805 reachable states and no winning state. Four of 23 edits worked. G6 kept four more pushes than the shortest fix. The verified input sequence is `LDDRRURDDLDRRRDRUUU`.
 
 ## Verify the result
+
+After the original run, local search exposed a losing branch at move 10 on G6. A second interactive Qwen Cloud review proposed marking F7 with a grate. **Trace the trap** shows why that tile matters. **Undo & rescue** previews the grate and recovers the original route. No human playtest data was used.
 
 Run `node demo.mjs` to recompute the result. Run `npm test` to exercise failure cases and compare the recorded playtest with the game.
 
