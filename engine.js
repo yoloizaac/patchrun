@@ -31,8 +31,17 @@
     ] }
   ];
   const directions = {R:[1,0], D:[0,1], L:[-1,0], U:[0,-1]};
+  function parseLevel(raw) {
+    const map=raw.replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);
+    if(map.length!==7 || map.some(row=>!/^([RCG.#]){11}$/.test(row)))
+      throw Error('Use 7 rows of 11 tiles. Only R, C, G, # and . are valid.');
+    for(const symbol of 'RCG') {
+      if(map.join('').split(symbol).length!==2) throw Error('Include exactly one '+symbol+' tile.');
+    }
+    return {name:'Custom map',map};
+  }
   function board(level, patch = null) {
-    const {map} = levels[level];
+    const {map} = typeof level==='object' ? level : levels[level];
     const width = map[0].length, tiles = map.join('');
     const start = {r: tiles.indexOf('R'), c: tiles.indexOf('C')};
     const goal = tiles.indexOf('G');
@@ -86,6 +95,7 @@
   function probe(level) {
     const original=board(level), before=original.search();
     const candidates=[];
+    if(before.won)return {level,before,tested:0,candidates};
     for(const tile of original.walls) {
       const fixed=board(level,tile), solution=fixed.search();
       if(!solution.won) continue;
@@ -118,7 +128,14 @@
        result.tested!==r.proof.tested||result.solutions!==r.proof.solutions) throw Error('Route does not match board');
     return result;
   }
-  const api={levels,board,probe,verify,checkReceipt};
+  function applyEdit(level,cell){
+    const {after}=verify(level,cell);
+    const {map}=typeof level==='object'?level:levels[level];
+    const rows=map.slice(),y=Math.floor(after.tile/11),x=after.tile%11;
+    rows[y]=rows[y].slice(0,x)+'.'+rows[y].slice(x+1);
+    return rows.join('\n')+'\n';
+  }
+  const api={levels,parseLevel,board,probe,verify,applyEdit,checkReceipt};
   if(typeof module!=='undefined') module.exports=api;
   else root.Patchrun=api;
 })(globalThis);

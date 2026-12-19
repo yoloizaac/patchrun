@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patchrun · Puzzle QA</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%2373f7d4' d='M3 3H33V9H39V23H33V29H15V38H3ZM15 13V20H27V13Z' fill-rule='evenodd'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -67,14 +67,17 @@
 </aside>
 </div>
 <div class="below">
-<div class="sponsors"><span>SPONSOR WORKFLOW</span><strong>Alook</strong><i></i><strong>Qwen</strong><i></i><strong>Daytona</strong><i></i><strong>Nosana</strong></div>
+<button class="plain" id="lab">Test your map ↗</button>
+<button class="plain" id="save" disabled>Export fix ↓</button>
+<div class="spacer"></div>
 <button class="plain" id="evidence">View evidence ↗</button>
 </div>
 </main>
 <dialog id="modal"><form method="dialog"><button aria-label="Close" class="close">×</button></form><div id="dialogBody"></div></dialog>
-<script src="engine.js"></script>
-<script src="evidence.js"></script>
-<script src="art.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=3"></script>
+<script src="evidence.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="lab.js?v=3"></script>
 </body>
 </html>

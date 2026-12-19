@@ -9,7 +9,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-
 button svg{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .wrap{width:min(1280px,94%,calc(160vh - 20px));margin:auto}
 header{border-bottom:1px solid #232a36}
-.top,.row,.title,.pager,.below,.controls,.legend,.keys,.sponsors,.tabs,.badge{display:flex;align-items:center}
+.top,.row,.title,.pager,.below,.controls,.legend,.keys,.tabs,.badge{display:flex;align-items:center}
 .top{height:68px;gap:16px}
 .spacer{flex:1}
 .logo{display:flex;align-items:center;font:1000 italic 22px/1 Arial,sans-serif;letter-spacing:-1px}
@@ -71,10 +71,12 @@ p{color:var(--muted);margin-top:7px;font-size:15px;line-height:1.5}
 .cta:hover:enabled{background:#a5ffe2;color:#081c17}
 #caption{text-align:center;color:var(--muted);font:12px/1.4 "Segoe UI",sans-serif;letter-spacing:0;margin-top:10px}
 .below{justify-content:space-between;gap:10px;padding:14px 0 22px;color:var(--muted)}
-.sponsors{gap:16px;flex-wrap:wrap}
-.sponsors span{font-size:11px;color:#939fb6}
-.sponsors strong{font-size:14px;letter-spacing:-.3px;color:#c7cfe0}
-.sponsors i{width:3px;height:3px;border-radius:50%;background:#546075}
+#lab,#evidence{color:var(--mint)}
+#save:disabled{display:none}
+textarea{display:block;resize:vertical;width:100%;background:#080e16;color:#c9f9ed;border:1px solid #46516b;border-radius:8px;padding:12px;font:700 17px/1.32 var(--mono);letter-spacing:4px;margin:14px 0}
+#labResult{margin:12px 0}
+#labResult button{margin:5px 5px 0 0}
+@media(max-width:550px){.below .spacer{display:none}.below{gap:2px}.below .plain{padding:6px 3px;font-size:12px}}
 #choice:not([hidden]){display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 #choice select{flex:1;max-width:100%;padding:7px 5px}
 dialog{background:#121925;border:1px solid #364157;color:var(--text);border-radius:18px;width:min(590px,94%);max-height:86vh;padding:28px;box-shadow:0 34px 80px #0008;overflow-wrap:anywhere}

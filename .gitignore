@@ -6,4 +6,7 @@ run-*.json
 node_modules/
 *.log
 artifacts/
+__pycache__/
+.ruff_cache/
+repaired.txt
 .DS_Store

@@ -2,7 +2,7 @@
 
 A puzzle can load, animate and accept every input while being impossible to finish. Patchrun catches that failure, tries removing each barrier and hands a level designer a playable replay of every fix that works.
 
-**[Play Patchrun](https://yoloizaac.github.io/patchrun/) · [Watch the recorded HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1) · [Inspect the evidence](evidence.js)**
+**[Play Patchrun](https://yoloizaac.github.io/patchrun/?v=3) · [Replay the HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1&v=3) · [34-second video](https://yoloizaac.github.io/patchrun/demo.mp4) · [Run evidence](EVIDENCE.md)**
 
 After cloning, double-click `index.html` or drag it into a browser. No server, install, sign-in or network connection is required.
 
@@ -27,6 +27,22 @@ npm test
 
 The first command checks all three levels and replays the HackSprint proof. The second runs the game tests and offline integration tests. One test plays every winning route with a separate coordinate-based implementation. Provider responses in tests are fixtures.
 
+## Check your own design
+
+Click **Test your map**. Paste a grid or edit the example. Choose a repair and click **Export fix** after the replay. Paste the saved file back into the checker to confirm the repair.
+
+The [sample map](examples/freight.txt) uses seven rows of eleven tiles. Use one robot (`R`), one crate (`C`) and one goal (`G`). A wall is `#` and open floor is `.`.
+
+You can also check a level during a build. The first command below deliberately returns exit code 1 for the broken sample. The second prints the repaired map. The last confirms that the saved map is solvable.
+
+```sh
+node check.mjs examples/freight.txt
+node check.mjs examples/freight.txt G6 > repaired.txt
+node check.mjs repaired.txt
+```
+
+A solvable map returns 0, an unsolvable map returns 1, and invalid input or a rejected edit returns 2.
+
 ## What actually ran on 19 December
 
 We ran one supervised playtest with all four products. The browser rechecks the [recorded result](evidence.js) locally. The private handoffs were manual. Provider access is unnecessary for replay.
@@ -44,6 +60,6 @@ The [optional live runner](live.mjs) also supports automated Alook messages and 
 
 [The engine](engine.js) uses breadth-first search over pairs of robot and crate positions. A move walks one cell or pushes the crate one cell into free space. There is no pulling, diagonal movement or wrapping. Revisiting the same pair cannot change subsequent legal moves.
 
-Exhausting that finite graph proves failure under these rules. The solver then removes one wall at a time, keeps the robot, cargo and dock fixed, and verifies the shortest winning trace for each edit. A one-wall solution is minimal because the original has none. This claim applies to the supplied single-crate puzzles. It says nothing about how enjoyable a level is.
+Exhausting that finite graph proves failure under these rules. The solver then removes one wall at a time, keeps the robot, cargo and dock fixed, and verifies the shortest winning trace for each edit. A one-wall solution is minimal because the original has none. The check covers single-crate puzzles on an 11 by 7 board. It cannot tell you whether players will enjoy a level.
 
 Built for Daytona HackSprint Singapore, December 2026. [MIT license](LICENSE).

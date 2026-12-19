@@ -42,6 +42,8 @@ function act(label,caption,icon='play'){
   $('caption').textContent=caption;
   $('original').disabled=busy();
   $('fixed').disabled=busy()||!fix;
+  $('save').disabled=busy()||!patched||!fix;
+  $('lab').disabled=busy();
   for(const el of document.querySelectorAll('[data-dir]')) el.disabled=busy();
   moves();
 }
@@ -77,7 +79,7 @@ function choose(i,run=null){
   $('mode').textContent=run===hackSprintRun?'RECORDED':run?'IMPORTED':'LOCAL';
   $('mode').className='mode'+(run?' live':'');
   $('level').textContent=game.levels[level].name;
-  $('number').textContent='LEVEL 0'+(level+1)+' / 0'+game.levels.length;
+  $('number').textContent=level===3?'LOCAL / WORKSHOP':'LEVEL 0'+(level+1)+' / 03';
   showBoard(false);badge('Original','#ffc66b');
   announce(run?'Can one edit save it?':'Can the bot deliver?',run?'This level is impossible. Fix it without making it too easy. Tap a wall to test your idea, or replay the team’s run.':'Push the orange cargo onto the green dock. Think a wall is in the way? Tap it to test your fix.');
   steps(0);
@@ -158,6 +160,7 @@ function scan(){
 function switchView(usePatch){
   if(busy()||(!fix&&usePatch))return;
   showBoard(usePatch);phase=fix?'done':'ready';
+  $('save').disabled=!patched||!fix;
   badge(usePatch?'Patched':'Original',usePatch?'#72f3cc':'#ffc66b');
   if(fix){
     announce(usePatch?'Your turn':'Unwinnable original',usePatch?'Use the arrow keys or swipe. Push the cargo to the green dock without getting stuck.':report.before.states+' positions lead to no win. Try the same moves with the patch applied.');
