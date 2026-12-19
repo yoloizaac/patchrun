@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {setTimeout as delay} from 'node:timers/promises';
 import game from './engine.js';
 
@@ -29,7 +30,7 @@ export function setup(env){
   guard(env.QWEN_FREE_ONLY==='yes','Confirm Free quota only for '+qwenModel+' in QwenCloud first');
   return true;
 }
-async function request(label,url,key,body,method=body?'POST':'GET'){
+export async function request(label,url,key,body,method=body?'POST':'GET'){
   let r;
   try{
     r=await fetch(url,{method,redirect:'error',signal:AbortSignal.timeout(24000),
@@ -43,11 +44,13 @@ async function request(label,url,key,body,method=body?'POST':'GET'){
 export function pickModel(models,preferred){
   const viable=models.map(m=>{
     const p=Number(m.pricing?.prompt), c=Number(m.pricing?.completion);
-    const cost=p*m.context_length+c*m.max_output_tokens;
-    if(!m.id || m.pricing?.prompt==null || m.pricing?.completion==null ||
+    // Bill the full input window plus the explicit completion limit, including reasoning.
+    const limit=Math.min(2048,m.max_output_tokens);
+    const cost=p*m.context_length+c*limit;
+    if(!m.id || /embed|rerank/i.test(m.id) || m.pricing?.prompt==null || m.pricing?.completion==null ||
       p<0||c<0||!Number.isFinite(cost)||cost>0.05||
       !(m.context_length>=2048&&m.max_output_tokens>=256))return null;
-    return {id:m.id,cost,limit:m.max_output_tokens};
+    return {id:m.id,cost,limit};
   }).filter(Boolean).filter(m=>!preferred||m.id===preferred);
   viable.sort((a,b)=>a.cost-b.cost);
   guard(viable.length,'No serving Nosana model within the $0.05 credit ceiling. No fallback rental.');
@@ -70,16 +73,24 @@ async function alook(env,api,content,nonce){
 }
 export async function preflight(env,api=request){
   setup(env);
-  const [directory,market,credit]=await Promise.all([
+  const [directory,model]=await Promise.all([
     api('Alook room',URLs.alook+'/servers',env.ALOOK_ACCESS_CODE),
-    api('Nosana model list',URLs.nosana+'/models',env.NOSANA_API_KEY),
-    api('Nosana balance',URLs.balance,env.NOSANA_API_KEY)
+    checkInference(env,api)
   ]);
   const channel=directory.servers.flatMap(s=>s.channels).find(c=>c.ref===env.ALOOK_CHANNEL);
   guard(channel,'Alook cannot see the chosen room. Check the channel reference and server.read.');
+  return model;
+}
+export async function checkInference(env,api=request){
+  const [market,credit]=await Promise.all([
+    api('Nosana model list',URLs.nosana+'/models',env.NOSANA_API_KEY),
+    api('Nosana balance',URLs.balance,env.NOSANA_API_KEY)
+  ]);
   const model=pickModel(market.data,env.NOSANA_MODEL);
   const available=credit.assignedCredits-credit.reservedCredits-credit.settledCredits;
-  guard(Number.isFinite(available)&&available>=100,'Insufficient verified Nosana credits for the safety reserve');
+  // The operator checks the dashboard dollar amount as well as this free-credit reserve.
+  guard(Number.isFinite(available)&&available>=1&&available>=credit.assignedCredits*0.2+model.cost,
+    'Insufficient verified Nosana credits for the safety reserve');
   return model;
 }
 async function plan(env,api,level,brief,options){
@@ -108,7 +119,10 @@ export function sandboxProgram(level,cell){
 }
 export async function sandbox(env,api,level,cell){
   const program=sandboxProgram(level,cell);
-  const command="printf %s '"+Buffer.from(program).toString('base64')+"' | base64 -d | node";
+  const args=JSON.stringify({grid:game.levels[level].map,level,cell});
+  const py=readFileSync(new URL('./verify.py',import.meta.url)).toString('base64');
+  const command="if command -v python3 >/dev/null; then printf %s '"+py+"' | base64 -d | python3 - '"+args+
+    "'; else printf %s '"+Buffer.from(program).toString('base64')+"' | base64 -d | node; fi";
   const start=Date.now(), key=env.DAYTONA_API_KEY;
   let box=await api('Daytona create',URLs.daytona,key,{
     public:false,networkBlockAll:true,autoStopInterval:1,autoDeleteInterval:0,
@@ -129,14 +143,14 @@ export async function sandbox(env,api,level,cell){
     const exec=await api('Daytona test',proxy.href.replace(/\/$/,'')+'/'+id+'/process/execute',key,{command,timeout:10});
     guard(exec.exitCode===0,'Daytona job exited with an error');
     try{proof=JSON.parse(exec.result);}catch{throw Error('Daytona did not return a test record');}
-    guard(JSON.stringify(proof)===JSON.stringify(game.verify(level,cell)),'Daytona and local replay disagree');
+    guard(isDeepStrictEqual(proof,game.verify(level,cell)),'Daytona and local replay disagree');
   }finally{
     try{await api('Daytona delete',url,key,null,'DELETE');}
     catch{throw Error('Verify cleanup of Daytona sandbox '+id+' in the dashboard. A 1 minute TTL was requested.');}
   }
   return {proof,daytona:{sandbox:id,ms:Date.now()-start,cleanup:'deleted'}};
 }
-async function review(env,api,model,brief,options,proof){
+export async function review(env,api,model,brief,options,proof){
   const question=[
     'You are the independent release reviewer for a push puzzle. Does the tested edit fit the design brief?',
     brief,'All options shown solve the puzzle. The bot cannot pull the crate.',
@@ -144,7 +158,7 @@ async function review(env,api,model,brief,options,proof){
     'Answer exactly SHIP or HOLD followed by a short reason comparing the chosen edit with alternatives.'
   ].join('\n');
   const result=await api('Nosana inference',URLs.nosana+'/chat/completions',env.NOSANA_API_KEY,{
-    model:model.id,max_tokens:Math.min(512,model.limit||512),stream:false,messages:[{role:'user',content:question}]
+    model:model.id,max_tokens:model.limit,stream:false,messages:[{role:'user',content:question}]
   });
   const match=chooseText(result).replace(/\*/g,'').match(/^(SHIP|HOLD)\b[\s:.—-]*(.+)$/is);
   guard(match,'Nosana did not return a release decision');

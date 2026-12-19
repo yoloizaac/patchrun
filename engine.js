@@ -103,14 +103,19 @@
   }
   function checkReceipt(r) {
     const validText=s=>typeof s==='string' && s.trim().length>0 && s.length<=650;
-    if(r.schema!=='patchrun/1'||!Number.isSafeInteger(r.proof.level)||
-      ![r.alook.start,r.alook.end].every(v=>typeof v==='string' && /^#[1-9]\d*$/.test(v))||
+    const handoff=r.alook.method==='private-channel'
+      ? r.alook.start==='Brief sent' && r.alook.end==='Verdict sent' && r.qwen.method==='interactive'
+      : [r.alook.start,r.alook.end].every(v=>typeof v==='string' && /^#[1-9]\d*$/.test(v));
+    if(r.schema!=='patchrun/1'||!Number.isSafeInteger(r.proof.level)||r.proof.level<0||r.proof.level>2||
+      !handoff||r.qwen.cell!==r.proof.after.cell||
       r.alook.start===r.alook.end||r.daytona.cleanup!=='deleted'||
       !Number.isSafeInteger(r.daytona.ms)||r.daytona.ms<0||
       ![r.daytona.sandbox,r.intent,r.qwen.model,r.qwen.reason,r.review.model,r.review.reason].every(validText)||
       !['SHIP','HOLD'].includes(r.review.verdict)) throw Error('Invalid run record');
     const result=verify(r.proof.level,r.proof.after.cell);
-    if(JSON.stringify(result)!==JSON.stringify(r.proof)) throw Error('Route does not match board');
+    const keysEqual=(expected,actual)=>Object.keys(expected).every(k=>expected[k]===actual?.[k]);
+    if(!keysEqual(result.before,r.proof.before)||!keysEqual(result.after,r.proof.after)||
+       result.tested!==r.proof.tested||result.solutions!==r.proof.solutions) throw Error('Route does not match board');
     return result;
   }
   const api={levels,board,probe,verify,checkReceipt};

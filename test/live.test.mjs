@@ -34,7 +34,7 @@ function fake({badRun=false,badPick=false,blocked=false,review='SHIP',host='prox
       case 'Daytona test':{
         assert.equal(url,'https://proxy.app.daytona.io/toolbox/test-only/process/execute');
         if(badRun)return {exitCode:1};
-        const code=Buffer.from(body.command.split("'")[1],'base64');
+        const code=Buffer.from(body.command.split("'").at(-2),'base64');
         const output=execFileSync(process.execPath,['-'],{input:code,encoding:'utf8',env:{},timeout:4000});
         return {exitCode:0,result:output};
       }
@@ -72,7 +72,7 @@ test('cleanup runs on test error and before trusting any unexpected toolbox host
   }
 });
 test('insufficient credits or missing quota confirmation prevent billable actions',async()=>{
-  const {api,writes}=fake({blocked:true});
+    const {api,writes}=fake({blocked:true});
   await assert.rejects(preflight(env,api),/Insufficient/);
   assert.deepEqual(writes,[]);
   assert.throws(()=>setup({...env,QWEN_FREE_ONLY:'no'}));

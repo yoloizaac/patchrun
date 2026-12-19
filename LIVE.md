@@ -23,7 +23,7 @@ Check local configuration without network calls.
 node --env-file=.env live.mjs --check
 ```
 
-Confirm sufficient promotional balances and turn off paid fallback before approving. One run requests two Alook posts, one Qwen call capped at 192 output tokens, one default Daytona CPU sandbox with a one-minute wall-clock limit, and one Nosana inference call. The runner rejects models whose published full context plus maximum output cost exceeds US$0.05. It does not rent a GPU or subscribe to anything. The limits in the client cannot guarantee provider billing.
+Confirm sufficient promotional balances and turn off paid fallback before approving. One run requests two Alook posts, one Qwen call capped at 192 output tokens, one default Daytona CPU sandbox with a one-minute wall-clock limit, and one Nosana inference call. The runner estimates Nosana cost using the entire input window and at most 2,048 output tokens. It rejects estimates above US$0.05. It does not rent a GPU or subscribe to anything. The limits in the client cannot guarantee provider billing.
 
 For one approved run, choose the brief `challenge`, `pacing` or `tutorial`.
 

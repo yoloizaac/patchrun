@@ -1,4 +1,5 @@
 import game from './engine.js';
+import run from './evidence.js';
 import assert from 'node:assert/strict';
 
 console.log('PATCHRUN    /    LOCAL VERIFICATION    /    no network calls');
@@ -13,4 +14,8 @@ for (const [i,level] of game.levels.entries()) {
   console.log(candidates.length, 'of', tested, 'single edits work. Remove',after.cell);
   console.log(after.path, '·', replay.pushes, 'pushes · DELIVERED');
 }
-console.log('\nOpen index.html to play and inspect the routes. Sponsor calls require a separate live run.');
+const verified=game.checkReceipt(run);
+console.log('\nRECORDED HACKSPRINT RUN · LOCAL RECHECK');
+console.log('Alook brief:',run.intent,'| Qwen Cloud choice:',run.qwen.cell);
+console.log('Daytona proof matches:',verified.after.path,'| Nosana:',run.review.verdict);
+console.log('Open index.html to play. No new sponsor calls were made.');

@@ -47,10 +47,10 @@ function act(label,caption,icon='play'){
 }
 function steps(n){
   const items=receipt ? [
-    ['Alook','Work order '+receipt.alook.start],
-    ['Qwen','Proposed '+receipt.proof.after.cell+' for '+receipt.intent],
-    ['Daytona',report?report.before.states+' positions checked':'Sandbox verification'],
-    ['Nosana','Review '+receipt.review.verdict.toLowerCase()+' · Alook '+receipt.alook.end]
+    ['Alook',receipt.intent==='challenge'?'Brief · Keep the harder detour':'Team brief · '+receipt.intent],
+    ['Qwen Cloud',n>=2?'Selected '+receipt.proof.after.cell+' · '+receipt.proof.after.pushes+' pushes':'Choose a repair for the brief'],
+    ['Daytona',n>=3?report.tested+' edits tested · '+receipt.daytona.ms+' ms':'Verify the route in a sandbox'],
+    ['Nosana',n===4?receipt.review.verdict+' · Verdict returned to Alook':'Review the proposed route']
   ]:[
     ['Trace the failure',report ? report.before.states+' reachable positions' : 'Explore every legal move'],
     ['Find a one-tile fix',fix ? report.candidates.length+' valid edits out of '+report.tested : 'Try removing each barrier'],
@@ -74,14 +74,14 @@ function choose(i,run=null){
   cancel();level=(i+game.levels.length)%game.levels.length;
   report=null;fix=null;phase='ready';receipt=run;
   $('choice').hidden=true;
-  $('mode').textContent=run?'RUN REPLAY':'LOCAL';
+  $('mode').textContent=run===hackSprintRun?'RECORDED':run?'IMPORTED':'LOCAL';
   $('mode').className='mode'+(run?' live':'');
   $('level').textContent=game.levels[level].name;
   $('number').textContent='LEVEL 0'+(level+1)+' / 0'+game.levels.length;
   showBoard(false);badge('Original','#ffc66b');
-  announce(run?'Replay a sponsor run':'Can the bot deliver?',run?'Recheck the imported result on this board. Open the evidence to inspect the model decisions.':'Push the orange cargo onto the green dock. Think a wall is in the way? Tap it to test your fix.');
+  announce(run?'Can one edit save it?':'Can the bot deliver?',run?'This level is impossible. Fix it without making it too easy. Tap a wall to test your idea, or replay the team’s run.':'Push the orange cargo onto the green dock. Think a wall is in the way? Tap it to test your fix.');
   steps(0);
-  act(run?'Verify & replay':'Run playtest',run?'Local replay of an imported receipt':'Runs locally · No sign-in or credits');
+  act(run?'Verify & replay':'Run playtest',run?'Rechecks the recorded route locally · No credits':'Runs locally · No sign-in or credits');
 }
 function walk(d,auto=false){
   if(!auto&&busy() || state.c===board.goal)return false;
@@ -110,13 +110,16 @@ function play(path,then){
 }
 function showFixOptions(){
   const choices=$('choice');
-  choices.hidden=Boolean(receipt)||report.candidates.length<=1;
+  choices.hidden=report.candidates.length<=1;
   if(choices.hidden)return;
-  choices.replaceChildren('Other edits');
+  choices.replaceChildren('Compare edits');
   let select=document.createElement('select');
   select.setAttribute('aria-label','Choose a verified patch');
   for(const c of report.candidates)select.add(new Option(c.cell+' · '+c.path.length+' moves',c.cell,false,c===fix));
-  select.onchange=()=>{fix=report.candidates.find(c=>c.cell===select.value);replay();};
+  select.onchange=()=>{
+    if(receipt){receipt=null;$('mode').textContent='LOCAL';$('mode').className='mode';}
+    fix=report.candidates.find(c=>c.cell===select.value);replay();
+  };
   choices.append(select);
 }
 function replay(){
@@ -127,7 +130,7 @@ function replay(){
   play(fix.path,()=>{
     if(state.c!==board.goal) throw Error('Replay diverged');
     ghost=null;phase='done';steps(4);badge('Delivered');toast('Delivery complete · '+fix.path.length+' moves');
-    announce('Level repaired','Removing '+fix.cell+' opens a path. Compare the original board or try to beat the bot’s route.');
+    announce('Level repaired',receipt===hackSprintRun?'G6 keeps ten pushes. The shortest fix, G3, needs only six. Compare them or take over the bot.':'Removing '+fix.cell+' opens a path. Compare the original board or replay the route yourself.');
     showFixOptions();
     act('Replay solution','Restart to play the repaired level yourself','reset');
   });
@@ -232,7 +235,7 @@ $('about').onclick=()=>{
 $('evidence').onclick=()=>{
   const add=modal('Run evidence');
   const r=report||game.probe(level);
-  add('p',receipt?'Imported run · The route is recomputed here. Provider records are supplied by the file.':'Local computation · No sponsor APIs called.');
+  add('p',receipt===hackSprintRun?'Recorded on 19 Dec 2026. The models and sandbox ran once. This browser rechecks the result without contacting them.':receipt?'Imported run · The route is recomputed here. Provider records are supplied by the file.':'Local computation · No sponsor APIs called.');
   add('h3',game.levels[level].name+' · original');
   add('p',r.before.states+' reachable positions, no win. Breadth-first search considers the robot and crate positions together. One removal is the minimum edit.');
   add('h3','Valid repairs · '+r.candidates.length+' of '+r.tested);
@@ -240,13 +243,14 @@ $('evidence').onclick=()=>{
   add('p','U, D, L and R mean up, down, left and right. Click a barrier on the board to test it.');
   if(receipt){
     add('h3','Alook · '+receipt.alook.start+' → '+receipt.alook.end);
-    add('p',receipt.intent);
-    add('h3','Qwen · '+receipt.qwen.model+' · '+receipt.proof.after.cell);
+    add('p',receipt===hackSprintRun?'The operator posted the challenge brief and verdict in a private playtest channel. The brief favored a detour with more pushes.':receipt.intent);
+    add('h3','Qwen Cloud · '+receipt.qwen.model+' · '+receipt.proof.after.cell);
     add('p',receipt.qwen.reason);
     add('h3','Daytona · '+receipt.daytona.ms+' ms');
     add('p','Sandbox '+receipt.daytona.sandbox+' · '+receipt.daytona.cleanup);
     add('h3','Nosana · '+receipt.review.model+' · '+receipt.review.verdict);
     add('p',receipt.review.reason);
+    if(receipt===hackSprintRun)add('p','235 input tokens · 432 output tokens · $0.000911 in hosted inference credits.');
   }
 };
 $('receipt').onclick=()=>$('upload').click();
@@ -266,5 +270,11 @@ $('upload').onchange=async e=>{
     modal('Receipt rejected')('p','Choose a Patchrun JSON file with a matching board, tested route and complete sponsor records.');
   }
 };
-choose(1);
+function sprint(){
+  game.checkReceipt(hackSprintRun);
+  choose(hackSprintRun.proof.level,hackSprintRun);
+}
+$('event').onclick=sprint;
+sprint();
 requestAnimationFrame(frame);
+if(new URLSearchParams(location.search).get('demo')==='1')scan();

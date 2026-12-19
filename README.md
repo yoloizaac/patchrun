@@ -2,16 +2,18 @@
 
 A puzzle can load, animate and accept every input while being impossible to finish. Patchrun catches that failure, tries removing each barrier and hands a level designer a playable replay of every fix that works.
 
-**[Open the game](index.html)** after cloning. Double-click the file or drag it into a browser. No server, install, sign-in or network connection is required.
+**[Play Patchrun](https://yoloizaac.github.io/patchrun/) · [Watch the recorded HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1) · [Inspect the evidence](evidence.js)**
+
+After cloning, double-click `index.html` or drag it into a browser. No server, install, sign-in or network connection is required.
 
 ![Deep Freight after a verified one-tile repair](playtest.png)
 
 ## Try the failure in 30 seconds
 
 1. In **Deep Freight**, click the top left wall, **A1**. The solver rejects the edit. Opening that tile still leaves the dock unreachable.
-2. Click **Run playtest**. The original board has 805 reachable bot and crate positions. None delivers the crate.
-3. Watch the bot remove **G3** and finish in 13 moves. Four of the 23 possible edits work.
-4. Under **Other edits**, choose **G6**. It takes 19 moves and ten pushes. A designer can preserve a challenging detour even when a shorter fix exists.
+2. Close the rejection and click **Verify & replay**. The original board has 805 reachable bot and crate positions. None delivers the crate.
+3. Watch the bot finish in 19 moves and ten pushes after **G6** opens. Four of the 23 possible edits work.
+4. Under **Compare edits**, choose **G3**. It takes only 13 moves and six pushes. The designer wanted a challenge, which is why the team picked G6.
 5. Click **Patched** to take over. Move with arrows, WASD or swipes. Press Z to undo and R to restart. **View evidence** lists the winning inputs.
 
 ## Reproduce from a fresh clone
@@ -23,20 +25,20 @@ node demo.mjs
 npm test
 ```
 
-The first command checks all three levels and prints the winning routes. The second runs the game tests and offline integration tests. One test plays every winning route with a separate coordinate-based implementation. Another runs the exact JavaScript sent to the sandbox locally. Provider responses in tests are fixtures.
+The first command checks all three levels and replays the HackSprint proof. The second runs the game tests and offline integration tests. One test plays every winning route with a separate coordinate-based implementation. Provider responses in tests are fixtures.
 
-## Run with all four sponsors
+## What actually ran on 19 December
 
-[The live runner](live.mjs) uses one design brief to connect the four products. The browser starts in local mode so a visitor never spends credits.
+We ran one supervised playtest with all four products. The browser rechecks the [recorded result](evidence.js) locally. The private handoffs were manual. Provider access is unnecessary for replay.
 
 | Product | What it contributes | Evidence |
 | --- | --- | --- |
-| Alook | Carries the work order and release decision in a designated team channel through its Automation API. Both messages use the operator's identity. | Two acknowledged message sequence numbers |
-| Qwen Cloud | Chooses among verified edits according to a design brief. | Chosen cell and a reason |
-| Daytona | Executes the game solver again inside a short-lived CPU sandbox. A mismatch with the local result blocks release. | Sandbox ID, elapsed time and replay |
-| Nosana | An open model reviews the chosen route against the designer's brief and can put a release on hold. | Serving model, verdict and reason |
+| Alook | The operator posted the challenge brief and the verdict in a private playtest channel. | Both posts checked after reload. No local Alook bot ran. |
+| Qwen Cloud | Qwen 3.8 Flash used the brief in an interactive design session to choose between four repairs. | G6 preserved ten pushes. |
+| Daytona | A CPU sandbox ran [a separate Python solver](verify.py) against the board and all single-wall edits. | The result matched JavaScript. Creation through deletion took 2,537 ms. |
+| Nosana | The hosted Qwen 3.8 27B model reviewed the chosen route against the brief. | SHIP. The usage record showed 235 input and 432 output tokens, costing $0.000911 in credits. |
 
-See [live setup](LIVE.md) for scopes, cost limits and the opt-in command. **Load run** imports a JSON receipt. The browser recomputes the proof before playing it. It does not authenticate provider records. A local playtest alone proves no sponsor usage.
+The [optional live runner](live.mjs) also supports automated Alook messages and a direct Qwen workspace API call. Those two adapters were tested offline. See [live setup](LIVE.md) for scopes and limits. **Load run** imports a JSON receipt. The browser recomputes the game proof, but cannot authenticate provider records.
 
 ## What the solver proves
 
