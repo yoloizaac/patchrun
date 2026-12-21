@@ -1,42 +1,46 @@
 # Patchrun
 
-A puzzle can load, animate and accept every input while being impossible to finish. Patchrun catches that failure, tries removing each barrier and hands a level designer a playable replay of every fix that works.
+**Find an impossible puzzle, change one wall and replay the proof.** Patchrun lets a level designer choose between repairs that all work but ask different things of the player.
 
-**[Play Patchrun](https://yoloizaac.github.io/patchrun/?v=4) · [Replay the HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1&v=4) · [34-second video](https://yoloizaac.github.io/patchrun/demo.mp4) · [Run evidence](EVIDENCE.md)**
+[Play Patchrun](https://yoloizaac.github.io/patchrun/?v=4) · [Replay the HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1&v=4) · [Watch 34 seconds](https://yoloizaac.github.io/patchrun/demo.mp4) · [Inspect the evidence](EVIDENCE.md)
 
-After cloning, double-click `index.html` or drag it into a browser. No server, install, sign-in or network connection is required.
+[![Deep Freight after the G6 repair. The robot delivers the crate in 19 moves.](docs/showcase/cover.png)](docs/showcase/delivery.png)
 
-![Deep Freight after a verified one-tile repair](playtest.png)
+## Why keep the longer route?
 
-## Try the failure in 30 seconds
+On **Deep Freight**, the robot and crate can reach 805 different positions together. None puts the crate on the dock. Opening a single wall solves the puzzle in four of the 23 places tested.
 
-1. In **Deep Freight**, click the top left wall, **A1**. The solver rejects the edit. Opening that tile still leaves the dock unreachable.
-2. Close the rejection and click **Verify & replay**. The original board has 805 reachable bot and crate positions. None delivers the crate.
-3. Watch the bot finish in 19 moves and ten pushes after **G6** opens. Four of the 23 possible edits work.
-4. Click **Trace the trap at move 10**. A downward push sends the crate to F7. All 54 positions reachable from there lose. Click **Undo & rescue** to see the winning alternative and preview the warning grate Qwen suggested.
-5. Under **Compare edits**, choose **G3**. It takes only 13 moves and six pushes. The designer wanted a challenge, which is why the team picked G6.
-6. Click **Patched** to take over. Move with arrows, WASD or swipes. Press Z to undo and R to restart. **View evidence** lists the winning inputs.
+| Wall removed | Shortest win | Crate pushes |
+| --- | ---: | ---: |
+| G3 | 13 moves | 6 |
+| G2 | 17 moves | 8 |
+| G4 | 17 moves | 6 |
+| **G6** | **19 moves** | **10** |
 
-The trap detector tests alternative pushes along a winning route. In a follow-up review, Qwen suggested comparing the fraction of players who push down at F6 with and without a grate at F7. Track moves to delivery too. This is a proposed experiment. We have no player drop-off data.
+The design brief called for a harder delivery. The team picked **G6** because it preserves four more pushes than G3. You can compare the routes in the browser or check the [input grid](examples/freight.txt) and [winning sequence](EVIDENCE.md).
 
-## Reproduce from a fresh clone
+## Try the losing move
 
-With Node.js 22 or newer, run these commands from the repository root. No package installation is necessary.
+1. Open the game and select **Verify & replay** on Deep Freight. The browser checks the recorded run locally.
+2. Choose **Trace the trap at move 10**. A downward push strands the crate on F7. The solver explores another 54 states without finding a win.
+3. Choose **Undo & rescue** to try the other move. Use **Compare edits** to inspect G3, or take over with the arrow keys, WASD or swipes.
+
+![The move-ten dead end with the crate stuck at F7 and the Undo and rescue action available.](docs/showcase/trap.png)
+
+The warning grate is a design proposal. Testing whether people spot the danger earlier would require a player study.
+
+## Check your own board
+
+Open [index.html](index.html) directly in a browser. Select **Test your map**, edit the example and use **Export fix** after a successful replay. The checker accepts an 11 by 7 grid with one robot (`R`), one crate (`C`), one goal (`G`), walls (`#`) and floor (`.`).
+
+For a repeatable check, use Node.js 22 or newer from the repository root. No package installation or provider credentials are required.
 
 ```sh
 node demo.mjs
 npm test
 ```
 
-The first command checks all three levels and replays the HackSprint proof. The second runs the game tests and offline integration tests. One test plays every winning route with a separate coordinate-based implementation. Provider responses in tests are fixtures.
-
-## Check your own design
-
-Click **Test your map**. Paste a grid or edit the example. Choose a repair and click **Export fix** after the replay. Paste the saved file back into the checker to confirm the repair.
-
-The [sample map](examples/freight.txt) uses seven rows of eleven tiles. Use one robot (`R`), one crate (`C`) and one goal (`G`). A wall is `#` and open floor is `.`.
-
-You can also check a level during a build. The first command below deliberately returns exit code 1 for the broken sample. The second prints the repaired map. The last confirms that the saved map is solvable.
+The first command recomputes all three levels and checks the HackSprint record. The tests include an independent replay of the winning inputs. To use the checker in a build:
 
 ```sh
 node check.mjs examples/freight.txt
@@ -44,25 +48,14 @@ node check.mjs examples/freight.txt G6 > repaired.txt
 node check.mjs repaired.txt
 ```
 
-A solvable map returns 0, an unsolvable map returns 1, and invalid input or a rejected edit returns 2.
+The original sample deliberately exits **1** because it is unsolvable. The repaired board exits **0**. Invalid input or a rejected edit exits **2**.
 
-## What actually ran on 19 December
+## What the solver establishes
 
-We ran one supervised playtest with all four products. The browser rechecks the [recorded result](evidence.js) locally. The private handoffs were manual. Provider access is unnecessary for replay.
+[The JavaScript engine](engine.js) searches pairs of robot and crate positions breadth first. A move walks one square or pushes the crate into a free square. With no pulling, wrapping or diagonals, revisiting a position cannot add legal moves. Exhausting the graph proves that the original board has no solution under these rules. A successful one-wall repair is therefore minimal.
 
-| Product | What it contributes | Evidence |
-| --- | --- | --- |
-| Alook | The operator posted the challenge brief and the verdict in a private playtest channel. | Both posts checked after reload. No local Alook bot ran. |
-| Qwen Cloud | Qwen 3.8 Flash used the brief in an interactive design session to choose between four repairs. | G6 preserved ten pushes. |
-| Daytona | A CPU sandbox ran [a separate Python solver](verify.py) against the board and all single-wall edits. | The result matched JavaScript. Creation through deletion took 2,537 ms. |
-| Nosana | The hosted Qwen 3.8 27B model reviewed the chosen route against the brief. | SHIP. The usage record showed 235 input and 432 output tokens, costing $0.000911 in credits. |
+### Daytona HackSprint Singapore · 19 December 2026
 
-The [optional live runner](live.mjs) also supports automated Alook messages and a direct Qwen workspace API call. Those two adapters were tested offline. See [live setup](LIVE.md) for scopes and limits. **Load run** imports a JSON receipt. The browser recomputes the game proof, but cannot authenticate provider records.
+The team ran one supervised playtest. Alook carried the brief and verdict, Qwen Cloud chose G6, a Daytona sandbox checked it with a [separate Python solver](verify.py), and a model on Nosana reviewed the result. The handoffs were manual. The browser replays [recorded data](evidence.js) and checks the game logic. It cannot authenticate provider records.
 
-## What the solver proves
-
-[The engine](engine.js) uses breadth-first search over pairs of robot and crate positions. A move walks one cell or pushes the crate one cell into free space. There is no pulling, diagonal movement or wrapping. Revisiting the same pair cannot change subsequent legal moves.
-
-Exhausting that finite graph proves failure under these rules. The solver then removes one wall at a time, keeps the robot, cargo and dock fixed, and verifies the shortest winning trace for each edit. A one-wall solution is minimal because the original has none. The check covers single-crate puzzles on an 11 by 7 board. It cannot tell you whether players will enjoy a level.
-
-Built for Daytona HackSprint Singapore, December 2026. [MIT license](LICENSE).
+[Run record and limitations](EVIDENCE.md) · [Optional live runner](LIVE.md) · [MIT license](LICENSE) · [Project notes](https://yoloizaac.com/projects/patchrun/)
