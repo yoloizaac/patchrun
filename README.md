@@ -1,6 +1,6 @@
 # Patchrun
 
-**Find an impossible puzzle, change one wall and replay the proof.** Patchrun lets a level designer choose between repairs that all work but ask different things of the player.
+**Patchrun checks whether a warehouse puzzle is solvable and tests one-wall repairs.** I built it solo for Daytona HackSprint Singapore 2026. I wanted a level designer to see how much of the challenge each fix would keep.
 
 [Play Patchrun](https://yoloizaac.github.io/patchrun/?v=4) · [Replay the HackSprint run](https://yoloizaac.github.io/patchrun/?demo=1&v=4) · [Watch 34 seconds](https://yoloizaac.github.io/patchrun/demo.mp4) · [Inspect the evidence](EVIDENCE.md)
 
@@ -17,7 +17,7 @@ On **Deep Freight**, the robot and crate can reach 805 different positions toget
 | G4 | 17 moves | 6 |
 | **G6** | **19 moves** | **10** |
 
-The design brief called for a harder delivery. The team picked **G6** because it preserves four more pushes than G3. You can compare the routes in the browser or check the [input grid](examples/freight.txt) and [winning sequence](EVIDENCE.md).
+I asked for a harder delivery. In the recorded playtest, Qwen Cloud picked **G6** because it keeps four more crate pushes than G3. You can compare the routes in the browser or check the [input grid](examples/freight.txt) and [winning sequence](EVIDENCE.md).
 
 ## Try the losing move
 
@@ -56,6 +56,8 @@ The original sample deliberately exits **1** because it is unsolvable. The repai
 
 ### Daytona HackSprint Singapore · 19 December 2026
 
-The team ran one supervised playtest. Alook carried the brief and verdict, Qwen Cloud chose G6, a Daytona sandbox checked it with a [separate Python solver](verify.py), and a model on Nosana reviewed the result. The handoffs were manual. The browser replays [recorded data](evidence.js) and checks the game logic. It cannot authenticate provider records.
+I ran the playtest and moved the results between tools by hand. I posted the brief in Alook, passed it to Qwen Cloud and checked its choice with a [separate Python solver](verify.py) in a Daytona sandbox. A second model on Nosana reviewed the result.
+
+The browser replays [recorded data](evidence.js) and checks the game logic. It cannot authenticate provider records.
 
 [Run record and limitations](EVIDENCE.md) · [Optional live runner](LIVE.md) · [MIT license](LICENSE) · [Project notes](https://yoloizaac.com/projects/patchrun/)

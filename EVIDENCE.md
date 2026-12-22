@@ -2,13 +2,13 @@
 
 [Replay this run](https://yoloizaac.github.io/patchrun/?demo=1&v=4) · [Recorded data](evidence.js) · [Input grid](examples/freight.txt)
 
-On 19 December 2026, we tested whether a designer could repair a blocked level without removing its main challenge. The brief favored more crate pushes over a quick finish. The run began on revision [a161c11](https://github.com/yoloizaac/patchrun/commit/a161c115f7099f50ba10044f24768a2cccc1312d).
+I built Patchrun solo for Daytona HackSprint Singapore. On 19 December 2026 I tested whether a designer could repair a blocked level without removing its main challenge. My brief favoured more crate pushes over a quick finish. The run began on revision [a161c11](https://github.com/yoloizaac/patchrun/commit/a161c115f7099f50ba10044f24768a2cccc1312d).
 
 ## One run through four products
 
 | Step | Observed result | How it was checked |
 | --- | --- | --- |
-| Alook | The operator posted the brief at 15:48 Singapore time in a private playtest channel. The second post recorded G6, the winning inputs and SHIP. | Both messages remained after reload. The operator carried the brief to the model. |
+| Alook | I posted the brief at 15:48 Singapore time in a private playtest channel. The second post recorded G6, the winning inputs and SHIP. | Both messages remained after reload. I passed the brief to Qwen Cloud. |
 | Qwen Cloud | An interactive Qwen 3.8 Flash session chose G6 from four legal changes. | Its reason and selected cell are in the record. This used the connected QwenCloud client. |
 | Daytona | A 1 vCPU, 1 GiB CPU sandbox ran the independent Python search. The process exited 0. The sandbox ID starts with `185a6ae2`. | Python agreed with JavaScript on the original state count, valid edits, selected path and pushes. Creation through deletion took 2,537 ms. A subsequent listing found no Patchrun sandbox. |
 | Nosana | At 15:53 Singapore time the hosted model `qwen/qwen3.8-27b` returned SHIP. The request ID starts with `5b3386b7`. | Its usage record returned HTTP 200, 235 input tokens, 432 completion tokens and 911,000 nano-dollars. The record marked the cost as metered and not estimated. |
